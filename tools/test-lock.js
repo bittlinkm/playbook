@@ -4,6 +4,8 @@
 //   test-lock.js lock <story> <files...>   lock committed, unchanged test files
 //   test-lock.js status                    show the lock, exit 1 on deviations
 //   test-lock.js unlock                    remove the lock (decision of the human)
+//   test-lock.js verify                    check what would be committed (pre-commit)
+//   test-lock.js install                   install verify as pre-commit hook of this repository
 // The lock lives in the git directory of the worktree, so it is never committed.
 // It catches mistakes, not intent: anyone with shell access can remove it.
 // Exit codes: 0 = fine, 1 = refused or deviations, 2 = broken lock file.
@@ -12,7 +14,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
-const USAGE = 'Aufruf: test-lock.js lock <story> <dateien...> | status | unlock';
+const USAGE = 'Aufruf: test-lock.js lock <story> <dateien...> | status | unlock | verify | install';
 const LABEL = { ok: 'ok', changed: 'verändert', deleted: 'gelöscht' };
 
 class Refused extends Error {}
@@ -151,6 +153,56 @@ function unlockCommand(dir) {
   return 0;
 }
 
+// Compares the index, so partial commits and commit -a are checked against what they would commit.
+function verifyCommand(dir) {
+  const repo = locate(dir);
+  if (!repo) throw new Refused('Kein Git-Repo.');
+  const lock = readLock(repo);
+  if (!lock || (!lock.broken && lock.branch !== repo.branch)) return 0;
+  if (lock.broken) return brokenLock();
+  const bad = [];
+  for (const [rel, hash] of Object.entries(lock.files)) {
+    const entries = git(repo.root, '--literal-pathspecs', 'ls-files', '-s', '-z', '--', rel).split('\0').filter(Boolean);
+    const exact = entries.filter((entry) => entry.slice(entry.indexOf('\t') + 1) === rel);
+    if (!exact.length) bad.push(['deleted', rel]);
+    else if (exact.length > 1 || exact[0].split(' ')[1] !== hash) bad.push(['changed', rel]);
+  }
+  if (!bad.length) return 0;
+  say(`Commit abgelehnt: gesperrte Tests der Story „${lock.story}“ weichen ab.`);
+  for (const [status, rel] of bad) say(`  ${LABEL[status].padEnd(9)} ${rel}`);
+  say('Produktivcode anpassen statt Test. Wirkt der Test falsch: den Menschen fragen.');
+  return 1;
+}
+
+const HOOK_MARK = '# test-lock pre-commit';
+const HOOK = `#!/bin/sh
+${HOOK_MARK}
+tool="$HOME/.playbook/tools/test-lock.js"
+if [ -f "$tool" ]; then
+  exec node "$tool" verify
+fi
+if [ -f "$(git rev-parse --git-path test-lock.json)" ]; then
+  echo "Commit abgelehnt: Testsperre aktiv, aber das Playbook fehlt ($tool)."
+  exit 1
+fi
+`;
+
+function installCommand(dir) {
+  const repo = locate(dir);
+  if (!repo) throw new Refused('Kein Git-Repo.');
+  if (tryLine(dir, 'config', '--get', 'core.hooksPath')) {
+    throw new Refused('core.hooksPath ist gesetzt. Bitte „test-lock.js verify“ dort in den pre-commit aufnehmen.');
+  }
+  const file = path.resolve(dir, line(dir, 'rev-parse', '--git-path', 'hooks/pre-commit'));
+  if (fs.existsSync(file) && !fs.readFileSync(file, 'utf8').includes(HOOK_MARK)) {
+    throw new Refused(`Es gibt schon einen pre-commit-Hook. Bitte „test-lock.js verify“ dort aufnehmen: ${file}`);
+  }
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, HOOK, { mode: 0o755 });
+  say(`pre-commit-Hook installiert: ${file}`);
+  return 0;
+}
+
 function brokenLock() {
   say('Die Sperrdatei ist defekt. Der Mensch muss entscheiden: prüfen oder mit unlock entfernen.');
   return 2;
@@ -159,7 +211,14 @@ function brokenLock() {
 const say = (text) => console.log(printable(text));
 
 function main([command, ...args]) {
-  const commands = { lock: () => lockCommand(process.cwd(), args), status: () => statusCommand(process.cwd()), unlock: () => unlockCommand(process.cwd()) };
+  const dir = process.cwd();
+  const commands = {
+    lock: () => lockCommand(dir, args),
+    status: () => statusCommand(dir),
+    unlock: () => unlockCommand(dir),
+    verify: () => verifyCommand(dir),
+    install: () => installCommand(dir),
+  };
   if (!Object.hasOwn(commands, command || '')) throw new Refused(USAGE);
   return commands[command]();
 }

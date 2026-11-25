@@ -40,3 +40,5 @@ Ab hier sind diese Tests gesperrt. Der Agent setzt die Sperre nach der Freigabe 
 ```
 node $HOME/.playbook/tools/test-lock.js lock <story> <dateien>
 ```
+
+Einmal je Projekt, nach Go: `test-lock.js install` richtet die Prüfung vor jedem Commit ein.
