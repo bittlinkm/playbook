@@ -71,12 +71,21 @@ function readLock({ root, lockFile }) {
   }
 }
 
-function fileStatus(root, rel, hash) {
-  const full = path.join(root, rel);
-  const stat = fs.lstatSync(full, { throwIfNoEntry: false });
-  if (!stat) return 'deleted';
-  if (!stat.isFile()) return 'changed';
-  return tryLine(root, 'hash-object', `--path=${rel}`, '--', full) === hash ? 'ok' : 'changed';
+// Hashes of regular files with the filters of their path. One git call, names git would misread one by one.
+function hashes(root, rels) {
+  const odd = (rel) => rel.startsWith('"') || /[\r\n]/.test(rel);
+  const plain = rels.filter((rel) => !odd(rel));
+  const result = new Map(rels.filter(odd).map((rel) => [rel, tryLine(root, 'hash-object', `--path=${rel}`, '--', path.join(root, rel))]));
+  if (!plain.length) return result;
+  const out = execFileSync('git', ['hash-object', '--stdin-paths'], { cwd: root, encoding: 'utf8', input: `${plain.join('\n')}\n`, stdio: ['pipe', 'pipe', 'pipe'] });
+  out.trim().split(/\r?\n/).forEach((hash, i) => result.set(plain[i], hash));
+  return result;
+}
+
+function fileStates(root, files) {
+  const kinds = new Map(Object.keys(files).map((rel) => [rel, fs.lstatSync(path.join(root, rel), { throwIfNoEntry: false })]));
+  const actual = hashes(root, [...kinds].filter(([, stat]) => stat && stat.isFile()).map(([rel]) => rel));
+  return [...kinds].map(([rel, stat]) => ({ path: rel, status: !stat ? 'deleted' : actual.get(rel) === files[rel] ? 'ok' : 'changed' }));
 }
 
 // State of the lock for the worktree that contains dir: none, inactive, active or broken.
@@ -88,7 +97,7 @@ function checkLock(dir) {
   if (lock.broken) return { state: 'broken', root: repo.root };
   const { story, branch } = lock;
   if (repo.branch !== branch) return { state: 'inactive', root: repo.root, story, branch };
-  const files = Object.entries(lock.files).map(([rel, hash]) => ({ path: rel, status: fileStatus(repo.root, rel, hash) }));
+  const files = fileStates(repo.root, lock.files);
   return { state: 'active', root: repo.root, story, branch, files };
 }
 
@@ -104,7 +113,7 @@ function lockedHash(repo, dir, arg) {
   if (!stat.isFile()) throw new Refused(`Keine Datei: ${arg}`);
   const hash = tryLine(repo.root, 'rev-parse', '--verify', '--quiet', `HEAD:${rel}`);
   if (!hash) throw new Refused(`Noch nicht committet: ${arg}`);
-  if (fileStatus(repo.root, rel, hash) !== 'ok') throw new Refused(`Seit dem letzten Commit verändert: ${arg}`);
+  if (fileStates(repo.root, { [rel]: hash })[0].status !== 'ok') throw new Refused(`Seit dem letzten Commit verändert: ${arg}`);
   return [rel, hash];
 }
 
