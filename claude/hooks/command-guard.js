@@ -1,6 +1,6 @@
 'use strict';
 // PreToolUse hook for Bash and PowerShell: asks before force pushes, deleting remote branches,
-// pushes to main or dev, merging pull requests and deployments. Catches mistakes, not intent.
+// pushes to main or dev, merging pull requests, deployments and lifting the test lock. Catches mistakes, not intent.
 
 const os = require('node:os');
 const path = require('node:path');
@@ -91,12 +91,19 @@ function checkDeploy(name, args) {
   return null;
 }
 
+// "node [options] .../test-lock.js unlock", or the script itself.
+function checkUnlock(name, args) {
+  const words = name === 'node' ? args.filter((a) => !isOption(a)) : [name, ...args];
+  const isLock = /^(.*[\\/])?test-lock\.js$/.test(words[0] || '');
+  return isLock && words[1] === 'unlock' ? 'Hebt die Testsperre auf.' : null;
+}
+
 // First reason to ask the human, or null.
 function reasonToAsk(text, powershell, start) {
   let cwd = start;
   for (const { name, args } of parse(text, powershell)) {
     if (['cd', 'pushd', 'set-location', 'sl', 'chdir'].includes(name)) cwd = resolveFolder(cwd, args.find((a) => !isOption(a)));
-    const reason = name === 'git' ? checkGit(args, cwd) : name === 'gh' ? checkGh(args) : checkDeploy(name, args);
+    const reason = name === 'git' ? checkGit(args, cwd) : name === 'gh' ? checkGh(args) : checkDeploy(name, args) || checkUnlock(name, args);
     if (reason) return reason;
   }
   return null;
