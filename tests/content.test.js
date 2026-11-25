@@ -86,6 +86,21 @@ test('git topic covers syncing dev and releasing the playbook', () => {
   }
 });
 
+// Lessons from the first dry run.
+const DRY_RUN = {
+  '01-refinement': ['Annahmen statt Antworten', 'ausdrücklich bestätigt', 'stehen in der Story'],
+  '02-solution': ['nur für die Bibliotheken, die die Story betrifft'],
+  '03-plan': ['Remote', 'Plan im Chat zeigen', 'Freigabe im Chat'],
+  '04-tests': ['Verhalten prüfen', 'keine Regex auf Quelltext'],
+};
+
+for (const [step, rules] of Object.entries(DRY_RUN)) {
+  test(`step ${step} carries the dry-run lesson`, () => {
+    const text = read(`process/${step}.md`).replace(/\s+/g, ' ');
+    for (const rule of rules) assert.ok(text.includes(rule), rule);
+  });
+}
+
 test('every rule file is reachable from AGENTS.md', () => {
   const index = read('AGENTS.md');
   for (const f of [...list('process'), ...list('topics')]) assert.ok(index.includes(f), f);
