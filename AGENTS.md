@@ -73,6 +73,7 @@ Vor der Arbeit am Thema die Datei lesen:
 | Stack, Framework, Konventionen | `topics/stack.md` |
 | Oberfläche, Design, Diagramme | `topics/design.md` |
 | Deployment, CMS | `topics/deployment.md` |
+| Fertig melden, Definition of Done | `topics/done.md` |
 
 Weitere Themen ziehen nach und nach um. Bis dahin gelten dafür die globalen Regeln des Agents.
 
