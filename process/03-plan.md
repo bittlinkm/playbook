@@ -16,6 +16,7 @@ Ziel: ein Plan, nach dem jemand ohne Vorwissen arbeiten könnte.
 
 - Die erste Aufgabe im Plan enthält alle Tests der Story. Spätere Aufgaben ändern diese Tests nicht.
 - Kleine Änderung: Kurzplan im Chat genügt.
+- Remote oder ohne Browser: Plan im Chat zeigen, Freigabe im Chat.
 
 ## Hilfen
 

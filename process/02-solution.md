@@ -9,7 +9,7 @@ Ziel: verstehen, bevor geplant wird. Nur lesen, kein Code.
 ## Kurzregel
 
 - Betroffenen Code, vorhandene Muster und Schnittstellen ansehen.
-- Aktuelle Doku der beteiligten Bibliotheken prüfen statt aus dem Gedächtnis zu arbeiten.
+- Aktuelle Doku prüfen statt aus dem Gedächtnis zu arbeiten, aber nur für die Bibliotheken, die die Story betrifft.
 - Zwei bis drei echte Varianten mit Nutzen, Nachteil, Risiko und Aufwand. Gibt es nur eine sinnvolle, das begründen.
 - Eine Empfehlung geben.
 
