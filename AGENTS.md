@@ -29,6 +29,7 @@ Verweist die `AGENTS.md` eines Projekts selbst auf die Guidelines, gelten dort d
 
 - Etwas löschen
 - Force-Push
+- Direkt auf `main` oder `dev` pushen (Ausnahmen: `topics/git.md`)
 - Mergen oder deployen
 - Major-Updates von Abhängigkeiten
 
@@ -63,7 +64,13 @@ Gates gibt der Mensch frei. Bei mehreren freigegebenen Schritten in einer Anweis
 
 ## Themen
 
-Themenregeln ziehen nach und nach nach `topics/` um und werden hier eingetragen. Bis dahin gelten die globalen Regeln des Agents.
+Vor der Arbeit am Thema die Datei lesen:
+
+| Thema | Datei |
+|---|---|
+| Branch, Commit, Push, PR, Merge | `topics/git.md` |
+
+Weitere Themen ziehen nach und nach um. Bis dahin gelten dafür die globalen Regeln des Agents.
 
 ## Wenn Quellen fehlen
 

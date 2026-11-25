@@ -6,6 +6,7 @@ Agentenneutrale Arbeitsweise für die Entwicklung: Prozess, Gates und Themenrege
 |---|---|
 | [`AGENTS.md`](AGENTS.md) | Regeln, die immer gelten, und der Wegweiser |
 | `process/` | Die 6 Schritte mit Gates |
+| `topics/` | Regeln je Thema |
 | `tests/` | Prüft Verweise, Vollständigkeit und dass nichts aus den Guidelines kopiert ist |
 | [`guidelines/`](guidelines/README.md) | Geladene Guidelines und das Skript zum Aktualisieren |
 
