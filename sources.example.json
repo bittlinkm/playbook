@@ -1,0 +1,12 @@
+{
+  "skillsDir": "~/.claude/skills",
+  "sources": [
+    {
+      "name": "example",
+      "url": "https://git.example.invalid/team/example.git",
+      "dir": "guidelines/example",
+      "branch": "main",
+      "skills": []
+    }
+  ]
+}
