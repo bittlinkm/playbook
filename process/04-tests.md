@@ -35,4 +35,10 @@ Falls vorhanden: `superpowers:test-driven-development`, `playwright-cli`.
 - [ ] die Tests committed sind und scheitern
 - [ ] der Mensch die Tests freigegeben hat
 
-Ab hier sind diese Tests gesperrt.
+Ab hier sind diese Tests gesperrt. Der Agent setzt die Sperre nach der Freigabe mit `tools/test-lock.js`:
+
+```
+node $HOME/.playbook/tools/test-lock.js lock <story> <dateien>
+```
+
+Einmal je Projekt, nach Go: `test-lock.js install` richtet die Prüfung vor jedem Commit ein.

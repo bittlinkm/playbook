@@ -41,6 +41,7 @@ Verweist die `AGENTS.md` eines Projekts selbst auf die Guidelines, gelten dort d
 - Nach Schritt 4 freigegebene Tests ändern, um sie grün zu machen
 - In `guidelines/` etwas bearbeiten, von dort pushen oder Inhalte daraus in öffentliche Repos übernehmen
 - `guidelines/sync.js` selbst starten, das macht der Mensch
+- `tools/test-lock.js unlock` ohne Freigabe ausführen, das entscheidet der Mensch
 
 ## Ablauf einer Story
 
