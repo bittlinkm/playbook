@@ -32,7 +32,8 @@ test('every skill can be loaded: frontmatter with its folder name and a descript
 test('every reference a skill names exists', () => {
   let found = 0;
   for (const name of present()) {
-    for (const [, rel] of read(`skills/${name}/SKILL.md`).matchAll(/`(references\/[^`\s]+)`/g)) {
+    // "`other-skill`'s `references/…`" belongs to another skill
+    for (const [, rel] of read(`skills/${name}/SKILL.md`).matchAll(/(?<!'s )`(references\/[^`\s]+)`/g)) {
       found += 1;
       assert.ok(exists(`skills/${name}/${rel}`), `${name}: ${rel}`);
     }
