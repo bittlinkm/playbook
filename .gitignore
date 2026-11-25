@@ -1,0 +1,8 @@
+# Loaded guideline sources (read-only clones, never commit)
+guidelines/
+
+# Machine-specific source list with internal URLs
+sources.json
+
+# Last sync state
+.state.json
