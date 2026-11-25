@@ -111,6 +111,12 @@ test('the test lock is documented where it is used', () => {
   assert.match(never.split(/\n## /)[0], /test-lock\.js unlock.*Mensch/);
 });
 
+test('the limits of the test lock are stated', () => {
+  const readme = read('README.md').replace(/\s+/g, ' ');
+  for (const rule of ['## Testsperre', 'test-lock.js install', '--no-verify', 'Versehen', 'kein Schutz gegen Absicht', 'aktuellen Ordner']) assert.ok(readme.includes(rule), rule);
+  assert.ok(read('process/04-tests.md').includes('test-lock.js install'));
+});
+
 test('every rule file is reachable from AGENTS.md', () => {
   const index = read('AGENTS.md');
   for (const f of [...list('process'), ...list('topics')]) assert.ok(index.includes(f), f);
