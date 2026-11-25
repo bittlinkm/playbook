@@ -71,6 +71,7 @@ Vor der Arbeit am Thema die Datei lesen:
 | Branch, Commit, Push, PR, Merge | `topics/git.md` |
 | Neues Projekt, `AGENTS.md` | `topics/project-setup.md` |
 | Stack, Framework, Konventionen | `topics/stack.md` |
+| Oberfläche, Design, Diagramme | `topics/design.md` |
 
 Weitere Themen ziehen nach und nach um. Bis dahin gelten dafür die globalen Regeln des Agents.
 
