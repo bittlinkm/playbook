@@ -4,7 +4,7 @@
     {
       "name": "example",
       "url": "https://git.example.invalid/team/example.git",
-      "dir": "guidelines/example",
+      "dir": "example",
       "branch": "main",
       "skills": []
     }
