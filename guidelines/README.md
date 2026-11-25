@@ -21,7 +21,7 @@ Danach:
 git -C $HOME\.playbook\guidelines\agent-skills log -p -3
 ```
 
-In den Klonen wird nur gelesen: nichts bearbeiten, nichts pushen.
+In den Klonen wird nur gelesen: nichts bearbeiten, nichts pushen. Das Skript setzt dafür eine ungültige Push-Adresse, `git push` schlägt in den Klonen fehl.
 
 ## Inhalt
 
