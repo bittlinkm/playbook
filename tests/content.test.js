@@ -42,6 +42,7 @@ const TOPICS = {
   stack: ['Angular oder Astro', 'nur wenn nötig, dann C#', 'web-tech-conventions', 'astro-webapp-conventions', 'angular-webapp-conventions', 'dotnet-webapi'],
   design: ['21st.dev', 'impeccable', 'superpowers:brainstorming', 'nicht raten', 'Core Web Vitals', 'excalidraw-diagram', 'NotebookLM', 'nicht für Code'],
   deployment: ['Cloudflare Workers Builds', '`<projekt>-dev`', 'live', 'nur mit Go', 'wrangler deploy', 'npm run deploy', 'cloudflare-workers-deploy', 'CMS', 'Fast-Forward-Push'],
+  done: ['Nichts ohne Beweis', 'Test, der ihn nachstellt', 'dor-dod-check', 'keine neuen Warnungen', 'alte nur gemeldet', 'Doku bei Bedarf', 'Conventional Commits', 'anderen Menschen'],
 };
 
 for (const [topic, rules] of Object.entries(TOPICS)) {
