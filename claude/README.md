@@ -15,3 +15,21 @@ Zwei Hooks bleiben in `~/.claude/hooks`, weil sie auch ohne Playbook wirken müs
 ```powershell
 node --test (Get-ChildItem $HOME\.playbook\claude\hooks\*.test.js).FullName
 ```
+
+## Skills
+
+Claude Code sucht Skills nur in `~/.claude/skills`. Jeder Ordner aus `~/.playbook/skills` wird dort als `ext-<name>` verknüpft, einmal je Rechner und nach jedem neuen Skill. Vorhandene Verknüpfungen bleiben unberührt. Claude Code zeigt sie auch unter diesem Namen: `dor-dod-check` heißt dort `ext-dor-dod-check`.
+
+Windows, als Junction:
+
+```powershell
+Get-ChildItem $HOME\.playbook\skills -Directory | ForEach-Object { $l = "$HOME\.claude\skills\ext-$($_.Name)"; if (-not (Test-Path $l)) { New-Item -ItemType Junction -Path $l -Target $_.FullName } }
+```
+
+Linux:
+
+```bash
+for d in "$HOME"/.playbook/skills/*/; do n=$(basename "$d"); [ -e "$HOME/.claude/skills/ext-$n" ] || ln -s "${d%/}" "$HOME/.claude/skills/ext-$n"; done
+```
+
+Einen Skill nie unter dem eigenen Namen verknüpfen: Alte Branches von `~/.claude` enthalten Ordner mit diesen Namen. Ein Branchwechsel schreibt und löscht dann durch die Verknüpfung im Playbook. `skills/ext-*` ist in `~/.claude` ignoriert.
