@@ -69,6 +69,7 @@ Vor der Arbeit am Thema die Datei lesen:
 | Thema | Datei |
 |---|---|
 | Branch, Commit, Push, PR, Merge | `topics/git.md` |
+| Neues Projekt, `AGENTS.md` | `topics/project-setup.md` |
 
 Weitere Themen ziehen nach und nach um. Bis dahin gelten dafür die globalen Regeln des Agents.
 
