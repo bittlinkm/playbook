@@ -11,7 +11,7 @@ Falls vorhanden, vor dem ersten Code laden:
 
 | Projekt | Skill |
 |---|---|
-| Jedes JS/TS-Webprojekt | `web-tech-conventions`, zusammen mit dem Skill darunter |
+| Jedes JS/TS-Webprojekt | `web-tech-conventions` (`skills/web-tech-conventions/SKILL.md`), zusammen mit dem Skill darunter |
 | Astro mit `src/features/` und `src/content/` | `astro-webapp-conventions` |
 | Nur das Angular-Template-Projekt mit Supabase und Feature-Slices | `angular-webapp-conventions` |
 | ASP.NET Core Web API | `dotnet-webapi` |

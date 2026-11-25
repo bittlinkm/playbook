@@ -22,7 +22,7 @@ Ziel: eine kleine, eindeutige Story, gegen die man testen kann.
 
 ## Hilfen
 
-Falls vorhanden: `grilling` für fehlende Kriterien, `dor-dod-check` (DoR-Teil) zur Prüfung.
+Falls vorhanden: `grilling` für fehlende Kriterien, `dor-dod-check` (DoR-Teil, `skills/dor-dod-check/SKILL.md`) zur Prüfung.
 
 ## Weiter, wenn
 

@@ -22,7 +22,7 @@ Ziel: geprüfte Änderung, die ein Mensch freigibt.
 
 ## Hilfen
 
-Falls vorhanden: `code-review`, `dor-dod-check` (DoD-Teil), Plannotator bei größeren Diffs.
+Falls vorhanden: `code-review`, `dor-dod-check` (DoD-Teil, `skills/dor-dod-check/SKILL.md`), Plannotator bei größeren Diffs.
 
 ## Weiter, wenn
 

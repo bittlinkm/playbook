@@ -6,7 +6,7 @@
 
 ## Vor „fertig“
 
-Falls vorhanden: `dor-dod-check` (DoD-Teil).
+`dor-dod-check` (DoD-Teil, `skills/dor-dod-check/SKILL.md`).
 
 - [ ] Build ohne Fehler, keine neuen Warnungen
 - [ ] Warnungen im geänderten Code behoben, alte nur gemeldet
