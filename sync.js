@@ -13,7 +13,10 @@ const { execFileSync } = require('node:child_process');
 const ROOT = __dirname;
 const STATE_FILE = path.join(ROOT, '.state.json');
 const LINK_PREFIX = 'ext-';
-const CRITICAL = /^(hooks|scripts|templates|skills|\.agent|\.claude|\.github)\//;
+// Files that steer an agent or can execute code, anywhere in the tree.
+const CRITICAL_DIR = /(^|\/)(hooks|scripts|templates|skills|\.(agents?|claude|codex|cursor|copilot|gemini|github|vscode|githooks|husky))\//i;
+const CRITICAL_FILE = /(^|\/)((agents|claude|gemini|skill|copilot-instructions)(\.[^/]*)?\.md|[^/]*\.(agent|prompt|instructions)\.md|\.mcp\.json|\.gitattributes|\.gitmodules|package\.json|[^/]*\.(js|cjs|mjs|ts|ps1|psm1|sh|bash|py|cmd|bat|exe|dll|vbs))$/i;
+const isCritical = (file) => CRITICAL_DIR.test(file) || CRITICAL_FILE.test(file);
 
 const problems = [];
 const say = (line) => console.log(line);
@@ -52,6 +55,14 @@ function inside(base, rel) {
   return full;
 }
 
+// Containment check on real paths, so links inside a source cannot point outside of it.
+function realInside(base, rel) {
+  const full = inside(base, rel);
+  if (!fs.existsSync(full)) return full;
+  const realBase = fs.realpathSync.native(base);
+  return inside(realBase, path.relative(realBase, fs.realpathSync.native(full)));
+}
+
 function readJson(file, fallback) {
   try {
     return JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -65,8 +76,12 @@ function listChanges(dir, from, to) {
   const out = git(dir, 'diff', '--name-status', '--no-renames', from, to);
   for (const line of out.split('\n').filter(Boolean)) {
     const file = line.slice(line.indexOf('\t') + 1);
-    say(`${CRITICAL.test(file) ? '  ! ' : '    '}${line}`);
+    say(`${isCritical(file) ? '  ! ' : '    '}${line}`);
   }
+}
+
+function listCritical(dir) {
+  for (const file of git(dir, 'ls-files').split('\n').filter(isCritical)) say(`  ! A\t${file}`);
 }
 
 // Returns true when the working copy matches the remote branch afterwards.
@@ -74,6 +89,7 @@ function update(src, dir) {
   if (!fs.existsSync(dir)) {
     git(ROOT, 'clone', '--quiet', '--single-branch', '--branch', src.branch, '--', src.url, dir);
     say('  neu geklont');
+    listCritical(dir);
     return true;
   }
   if (!fs.existsSync(path.join(dir, '.git'))) return problem(src.name, `${dir} existiert, ist aber kein Git-Klon`);
@@ -113,16 +129,16 @@ function update(src, dir) {
 }
 
 function linkSkill(src, dir, rel, skillsDir) {
-  const target = inside(dir, rel);
+  const target = realInside(dir, rel);
   const link = path.join(skillsDir, LINK_PREFIX + path.basename(target));
-  if (!fs.existsSync(path.join(target, 'SKILL.md'))) return problem(src.name, `Skill fehlt in der Quelle: ${rel}`);
+  if (!fs.existsSync(realInside(target, 'SKILL.md'))) return problem(src.name, `Skill fehlt in der Quelle: ${rel}`);
 
   const stat = fs.lstatSync(link, { throwIfNoEntry: false });
   if (!stat) {
     fs.symlinkSync(target, link, 'junction');
     return say(`  verknüpft: ${path.basename(link)}`);
   }
-  if (!stat.isSymbolicLink() || !samePath(path.resolve(skillsDir, fs.readlinkSync(link)), target)) {
+  if (!stat.isSymbolicLink() || !samePath(fs.realpathSync.native(link), fs.realpathSync.native(target))) {
     problem(src.name, `${link} existiert bereits und gehört nicht zu dieser Quelle`);
   }
 }

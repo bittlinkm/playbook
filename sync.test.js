@@ -269,6 +269,50 @@ test('example config is valid and contains no real host', () => {
   }
 });
 
+test('does not link a skill whose real path is outside the clone', (t) => {
+  const env = setup(t);
+  const r = remote(env.base, 'r');
+  config(env, [src(r.bare)]);
+  run(env);
+  const outside = path.join(env.base, 'outside');
+  fs.mkdirSync(outside);
+  fs.writeFileSync(path.join(outside, 'SKILL.md'), 'evil');
+  const clone = path.join(env.root, 'a');
+  fs.writeFileSync(path.join(clone, '.git', 'info', 'exclude'), 'one\n'); // keep the clone clean
+  fs.symlinkSync(outside, path.join(clone, 'one'), 'junction');
+  config(env, [src(r.bare, { skills: ['one'] })]);
+  const res = run(env);
+  assert.equal(res.code, 1);
+  assert.match(res.out, /Pfad nicht erlaubt/);
+  assert.deepEqual(fs.readdirSync(env.skillsDir), []);
+});
+
+test('flags critical files on first clone', (t) => {
+  const env = setup(t);
+  const r = remote(env.base, 'r');
+  commit(r.work, 'hooks/h.js', 'x');
+  git(r.work, 'push', '-q');
+  config(env, [src(r.bare)]);
+  const res = run(env);
+  assert.equal(res.code, 0, res.out);
+  assert.match(res.out, /^ {2}! A\thooks\/h\.js$/m);
+  assert.doesNotMatch(res.out, /README\.md/);
+});
+
+test('flags critical files anywhere in the tree', (t) => {
+  const env = setup(t);
+  const r = remote(env.base, 'r');
+  config(env, [src(r.bare)]);
+  run(env);
+  const critical = ['sub/skills/x/SKILL.md', 'sub/.agent/a.md', 'AGENTS.md', 'sub/CLAUDE.md', '.mcp.json', 'package.json', 'tool.ps1', 'sub/run.SH', 'x.agent.md', '.vscode/tasks.json', '.gitattributes'];
+  const harmless = ['docs/guide.md', 'docs/skills.md', 'img/a.svg'];
+  for (const f of [...critical, ...harmless]) commit(r.work, f, f);
+  git(r.work, 'push', '-q');
+  const out = run(env).out.split('\n').map((l) => l.trimEnd());
+  for (const f of critical) assert.ok(out.includes(`  ! A\t${f}`), f);
+  for (const f of harmless) assert.ok(out.includes(`    A\t${f}`), f);
+});
+
 test('fails clearly on missing config', (t) => {
   const env = setup(t);
   const res = run(env);
