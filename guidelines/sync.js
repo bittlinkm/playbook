@@ -98,11 +98,17 @@ function listCritical(dir) {
   for (const file of files.filter(isCritical)) say(`  ! A\t${printable(file)}`);
 }
 
+// Sources are read-only: an invalid push url makes `git push origin` fail.
+function blockPush(dir) {
+  git(dir, 'config', '--replace-all', 'remote.origin.pushurl', 'disabled://read-only-source');
+}
+
 // Returns true when the working copy matches the remote branch afterwards.
 function update(src, dir) {
   if (!fs.existsSync(dir)) {
     git(ROOT, 'clone', '--quiet', '--single-branch', '--branch', src.branch, '--', src.url, dir);
     say('  neu geklont');
+    blockPush(dir);
     listCritical(dir);
     return true;
   }
@@ -112,6 +118,7 @@ function update(src, dir) {
   if (origin.replace(/\\/g, '/') !== src.url.replace(/\\/g, '/')) {
     return problem(src.name, 'origin des Klons passt nicht zur URL in sources.json');
   }
+  blockPush(dir);
   if (git(dir, 'status', '--porcelain')) return problem(src.name, 'lokale Änderungen im Klon, nichts aktualisiert');
 
   const remoteRef = `refs/remotes/origin/${src.branch}`;

@@ -328,6 +328,45 @@ test('flags everything that is not known to be harmless', () => {
   for (const f of ['a.md', 'sub/b.TXT', '.order', 'sub/.order', 'i.png', 'my-agents-guide.md']) assert.ok(!isCritical(f), f);
 });
 
+test('blocks pushing from a fresh clone', (t) => {
+  const env = setup(t);
+  const r = remote(env.base, 'r');
+  config(env, [src(r.bare)]);
+  assert.equal(run(env).code, 0);
+  const clone = path.join(env.root, 'a');
+  const before = git(r.bare, 'rev-parse', 'main');
+  commit(clone, 'mine.md', 'x');
+  assert.throws(() => git(clone, 'push', 'origin', 'main'));
+  assert.equal(git(r.bare, 'rev-parse', 'main'), before);
+});
+
+test('blocks pushing from an existing clone, also with own push urls or local changes', (t) => {
+  const env = setup(t);
+  const r = remote(env.base, 'r');
+  config(env, [src(r.bare)]);
+  run(env);
+  const clone = path.join(env.root, 'a');
+  git(clone, 'config', '--replace-all', 'remote.origin.pushurl', r.bare);
+  git(clone, 'config', '--add', 'remote.origin.pushurl', r.bare);
+  fs.writeFileSync(path.join(clone, 'README.md'), 'mine');
+  assert.equal(run(env).code, 1); // local changes are still reported
+  const urls = git(clone, 'config', '--get-all', 'remote.origin.pushurl').split('\n');
+  assert.equal(urls.length, 1);
+  assert.notEqual(urls[0], r.bare);
+  assert.throws(() => git(clone, 'push', 'origin', 'main'));
+});
+
+test('still fetches while pushing is blocked', (t) => {
+  const env = setup(t);
+  const r = remote(env.base, 'r');
+  config(env, [src(r.bare)]);
+  run(env);
+  commit(r.work, 'new.md', 'x');
+  git(r.work, 'push', '-q');
+  assert.equal(run(env).code, 0);
+  assert.ok(fs.existsSync(path.join(env.root, 'a', 'new.md')));
+});
+
 test('fails clearly on missing config', (t) => {
   const env = setup(t);
   const res = run(env);
