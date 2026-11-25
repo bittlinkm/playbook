@@ -74,8 +74,9 @@ Vor der Arbeit am Thema die Datei lesen:
 | Oberfläche, Design, Diagramme | `topics/design.md` |
 | Deployment, CMS | `topics/deployment.md` |
 | Fertig melden, Definition of Done | `topics/done.md` |
+| Eingaben, Anmeldung, Daten, Secrets, Logging | `topics/security.md` |
 
-Weitere Themen ziehen nach und nach um. Bis dahin gelten dafür die globalen Regeln des Agents.
+Gibt es zu einem Thema keine Datei, gelten die globalen Regeln des Agents.
 
 ## Wenn Quellen fehlen
 
