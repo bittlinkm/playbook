@@ -25,5 +25,5 @@ Falls vorhanden: `lean-build` für Features, `surgical-patch` für Fehler, `safe
 ## Weiter, wenn
 
 - [ ] alle Tests grün sind, Ausgabe gezeigt
-- [ ] die gesperrten Tests unverändert sind
+- [ ] die gesperrten Tests unverändert sind (`test-lock.js status` meldet keine Abweichung)
 - [ ] der Build ohne Fehler und neue Warnungen läuft

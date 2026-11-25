@@ -1,0 +1,176 @@
+#!/usr/bin/env node
+'use strict';
+// Locks approved test files during a story (gate 3 until the end of the story).
+//   test-lock.js lock <story> <files...>   lock committed, unchanged test files
+//   test-lock.js status                    show the lock, exit 1 on deviations
+//   test-lock.js unlock                    remove the lock (decision of the human)
+// The lock lives in the git directory of the worktree, so it is never committed.
+// It catches mistakes, not intent: anyone with shell access can remove it.
+// Exit codes: 0 = fine, 1 = refused or deviations, 2 = broken lock file.
+
+const fs = require('node:fs');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+
+const USAGE = 'Aufruf: test-lock.js lock <story> <dateien...> | status | unlock';
+const LABEL = { ok: 'ok', changed: 'verändert', deleted: 'gelöscht' };
+
+class Refused extends Error {}
+
+const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+const line = (cwd, ...args) => git(cwd, ...args).replace(/\r?\n$/, '');
+const tryLine = (cwd, ...args) => {
+  try {
+    return line(cwd, ...args);
+  } catch {
+    return null;
+  }
+};
+
+const printable = (text) => String(text).replace(/[\x00-\x1f\x7f-\x9f‎‏‪-‮⁦-⁩]/g, '?');
+
+function locate(dir) {
+  const root = tryLine(dir, 'rev-parse', '--show-toplevel');
+  if (!root) return null;
+  return {
+    root: path.resolve(root),
+    lockFile: path.resolve(dir, line(dir, 'rev-parse', '--git-path', 'test-lock.json')),
+    branch: tryLine(dir, 'symbolic-ref', '--quiet', '--short', 'HEAD'),
+  };
+}
+
+// Path relative to the repository root with forward slashes, or null when it is outside.
+function relative(root, file) {
+  const rel = path.relative(root, file);
+  if (!rel || rel === '..' || rel.startsWith(`..${path.sep}`) || path.isAbsolute(rel)) return null;
+  return rel.split(path.sep).join('/');
+}
+
+// Returns null without lock file and { broken: true } for anything that is not a valid lock.
+function readLock({ root, lockFile }) {
+  let text;
+  try {
+    text = fs.readFileSync(lockFile, 'utf8');
+  } catch (e) {
+    return e.code === 'ENOENT' ? null : { broken: true };
+  }
+  try {
+    const lock = JSON.parse(text);
+    const entries = Object.entries(lock.files);
+    const valid =
+      typeof lock.story === 'string' &&
+      typeof lock.branch === 'string' &&
+      !Array.isArray(lock.files) &&
+      entries.length > 0 &&
+      entries.every(([rel, hash]) => relative(root, path.resolve(root, rel)) === rel && /^[0-9a-f]{40,64}$/.test(hash));
+    return valid ? lock : { broken: true };
+  } catch {
+    return { broken: true };
+  }
+}
+
+function fileStatus(root, rel, hash) {
+  const full = path.join(root, rel);
+  const stat = fs.lstatSync(full, { throwIfNoEntry: false });
+  if (!stat) return 'deleted';
+  if (!stat.isFile()) return 'changed';
+  return tryLine(root, 'hash-object', `--path=${rel}`, '--', full) === hash ? 'ok' : 'changed';
+}
+
+// State of the lock for the worktree that contains dir: none, inactive, active or broken.
+function checkLock(dir) {
+  const repo = locate(dir);
+  if (!repo) return { state: 'none' };
+  const lock = readLock(repo);
+  if (!lock) return { state: 'none', root: repo.root };
+  if (lock.broken) return { state: 'broken', root: repo.root };
+  const { story, branch } = lock;
+  if (repo.branch !== branch) return { state: 'inactive', root: repo.root, story, branch };
+  const files = Object.entries(lock.files).map(([rel, hash]) => ({ path: rel, status: fileStatus(repo.root, rel, hash) }));
+  return { state: 'active', root: repo.root, story, branch, files };
+}
+
+function lockedHash(repo, dir, arg) {
+  const full = path.resolve(dir, arg);
+  // Compare real folders, so links and short names do not hide a path inside the repository.
+  const folder = path.dirname(full);
+  const real = fs.existsSync(folder) ? path.join(fs.realpathSync.native(folder), path.basename(full)) : full;
+  const rel = relative(fs.realpathSync.native(repo.root), real);
+  if (!rel) throw new Refused(`Liegt außerhalb des Repos: ${arg}`);
+  const stat = fs.lstatSync(full, { throwIfNoEntry: false });
+  if (!stat) throw new Refused(`Datei fehlt: ${arg}`);
+  if (!stat.isFile()) throw new Refused(`Keine Datei: ${arg}`);
+  const hash = tryLine(repo.root, 'rev-parse', '--verify', '--quiet', `HEAD:${rel}`);
+  if (!hash) throw new Refused(`Noch nicht committet: ${arg}`);
+  if (fileStatus(repo.root, rel, hash) !== 'ok') throw new Refused(`Seit dem letzten Commit verändert: ${arg}`);
+  return [rel, hash];
+}
+
+function lockCommand(dir, [story, ...args]) {
+  const repo = locate(dir);
+  if (!repo) throw new Refused('Kein Git-Repo.');
+  const current = readLock(repo);
+  if (current && current.broken) return brokenLock();
+  if (current) throw new Refused(`Es gibt schon eine Sperre für „${current.story}“ (Branch ${current.branch}).`);
+  if (!story || !story.trim()) throw new Refused(`Story fehlt. ${USAGE}`);
+  if (!args.length) throw new Refused(`Keine Datei angegeben. ${USAGE}`);
+  if (!repo.branch) throw new Refused('Kein Branch ausgecheckt.');
+  const files = Object.fromEntries(args.map((arg) => lockedHash(repo, dir, arg)));
+  const lock = { story: story.trim(), branch: repo.branch, lockedAt: new Date().toISOString(), files };
+  // 'wx' fails when another process created a lock in the meantime.
+  fs.writeFileSync(repo.lockFile, `${JSON.stringify(lock, null, 2)}\n`, { flag: 'wx' });
+  say(`Gesperrt für „${lock.story}“ auf Branch ${lock.branch}: ${Object.keys(files).length} Datei(en).`);
+  return 0;
+}
+
+function statusCommand(dir) {
+  const lock = checkLock(dir);
+  if (!lock.root) throw new Refused('Kein Git-Repo.');
+  if (lock.state === 'none') say('Keine Sperre.');
+  if (lock.state === 'none') return 0;
+  if (lock.state === 'broken') return brokenLock();
+  if (lock.state === 'inactive') {
+    say(`Sperre für „${lock.story}“ gilt hier nicht, sie gehört zu Branch ${lock.branch}.`);
+    return 0;
+  }
+  say(`Sperre für „${lock.story}“ auf Branch ${lock.branch}:`);
+  for (const file of lock.files) say(`  ${LABEL[file.status].padEnd(9)} ${file.path}`);
+  return lock.files.every((file) => file.status === 'ok') ? 0 : 1;
+}
+
+function unlockCommand(dir) {
+  const repo = locate(dir);
+  if (!repo) throw new Refused('Kein Git-Repo.');
+  const lock = readLock(repo);
+  if (!lock) {
+    say('Keine Sperre.');
+    return 0;
+  }
+  fs.rmSync(repo.lockFile);
+  say(lock.broken ? 'Defekte Sperrdatei entfernt.' : `Sperre für „${lock.story}“ aufgehoben.`);
+  return 0;
+}
+
+function brokenLock() {
+  say('Die Sperrdatei ist defekt. Der Mensch muss entscheiden: prüfen oder mit unlock entfernen.');
+  return 2;
+}
+
+const say = (text) => console.log(printable(text));
+
+function main([command, ...args]) {
+  const commands = { lock: () => lockCommand(process.cwd(), args), status: () => statusCommand(process.cwd()), unlock: () => unlockCommand(process.cwd()) };
+  if (!Object.hasOwn(commands, command || '')) throw new Refused(USAGE);
+  return commands[command]();
+}
+
+if (require.main === module) {
+  try {
+    process.exitCode = main(process.argv.slice(2));
+  } catch (e) {
+    say(e instanceof Refused ? e.message : `Fehler: ${e.message.split('\n')[0]}`);
+    process.exitCode = 1;
+  }
+}
+
+module.exports = { checkLock };

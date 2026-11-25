@@ -101,6 +101,16 @@ for (const [step, rules] of Object.entries(DRY_RUN)) {
   });
 }
 
+test('the test lock is documented where it is used', () => {
+  assert.ok(exists('tools/test-lock.js'));
+  const step4 = read('process/04-tests.md').replace(/\s+/g, ' ');
+  for (const rule of ['`tools/test-lock.js`', 'test-lock.js lock <story> <dateien>', 'nach der Freigabe']) assert.ok(step4.includes(rule), rule);
+  const step5 = read('process/05-implement.md').replace(/\s+/g, ' ');
+  assert.ok(step5.includes('test-lock.js status'));
+  const never = read('AGENTS.md').split('## Nie\n')[1] || read('AGENTS.md').split('## Nie\r\n')[1];
+  assert.match(never.split(/\n## /)[0], /test-lock\.js unlock.*Mensch/);
+});
+
 test('every rule file is reachable from AGENTS.md', () => {
   const index = read('AGENTS.md');
   for (const f of [...list('process'), ...list('topics')]) assert.ok(index.includes(f), f);
