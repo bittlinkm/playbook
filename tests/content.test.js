@@ -54,6 +54,11 @@ test('pushing to main or dev needs an explicit go', () => {
   assert.match(section, /Direkt auf `main` oder `dev` pushen/);
 });
 
+test('step 04 covers frameworks, changed tests, refactoring and the end of the lock', () => {
+  const text = read('process/04-tests.md').replace(/\s+/g, ' ');
+  for (const rule of ['Vitest', 'xUnit', 'bestehendes Verhalten', 'Umbau ohne neues Verhalten', 'Die Sperre endet']) assert.ok(text.includes(rule), rule);
+});
+
 test('every rule file is reachable from AGENTS.md', () => {
   const index = read('AGENTS.md');
   for (const f of [...list('process'), ...list('topics')]) assert.ok(index.includes(f), f);
