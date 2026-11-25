@@ -1,8 +1,7 @@
-# Loaded guideline sources (read-only clones, never commit)
-guidelines/
-
-# Machine-specific source list with internal URLs
-sources.json
-
-# Last sync state
-.state.json
+# Loaded guideline sources, machine-specific config and state: never commit.
+# Allowlist, so anything new in guidelines/ stays ignored by default.
+guidelines/*
+!guidelines/README.md
+!guidelines/sources.example.json
+!guidelines/sync.js
+!guidelines/sync.test.js
