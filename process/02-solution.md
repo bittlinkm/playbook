@@ -1,0 +1,28 @@
+# 2 Lösungsansatz
+
+Ziel: verstehen, bevor geplant wird. Nur lesen, kein Code.
+
+## Quelle
+
+`guidelines/agent-skills/playbook/02-loesungsansatz.md`
+
+## Kurzregel
+
+- Betroffenen Code, vorhandene Muster und Schnittstellen ansehen.
+- Aktuelle Doku der beteiligten Bibliotheken prüfen statt aus dem Gedächtnis zu arbeiten.
+- Zwei bis drei echte Varianten mit Nutzen, Nachteil, Risiko und Aufwand. Gibt es nur eine sinnvolle, das begründen.
+- Eine Empfehlung geben.
+
+## Eigene Abweichungen
+
+- Ergebnis im Issue oder später in der PR-Beschreibung.
+- Bei Gestaltung zuerst die Vorstellungen des Menschen klären.
+
+## Hilfen
+
+Falls vorhanden: `superpowers:brainstorming`, `investigate-first` bei unklarer Ursache, `context7-cli` für Doku.
+
+## Weiter, wenn
+
+- [ ] der Mensch eine Variante gewählt hat
+- [ ] offene Risiken benannt sind

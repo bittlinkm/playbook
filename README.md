@@ -4,7 +4,9 @@ Agentenneutrale Arbeitsweise für die Entwicklung: Prozess, Gates und Themenrege
 
 | Pfad | Inhalt |
 |---|---|
-| `AGENTS.md`, `process/`, `topics/` | Regeln, im Aufbau |
+| [`AGENTS.md`](AGENTS.md) | Regeln, die immer gelten, und der Wegweiser |
+| `process/` | Die 6 Schritte mit Gates |
+| `tests/` | Prüft Verweise, Vollständigkeit und dass nichts aus den Guidelines kopiert ist |
 | [`guidelines/`](guidelines/README.md) | Geladene Guidelines und das Skript zum Aktualisieren |
 
 Guidelines aktualisieren:
@@ -19,4 +21,10 @@ Neuer Rechner: klonen, danach weiter mit [`guidelines/README.md`](guidelines/REA
 
 ```powershell
 git clone https://github.com/bittlinkm/playbook.git $HOME\.playbook
+```
+
+Nach Änderungen prüfen:
+
+```powershell
+node --test $HOME\.playbook\tests\content.test.js
 ```
