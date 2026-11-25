@@ -207,39 +207,14 @@ test('never runs git hooks found via core.hooksPath', (t) => {
   assert.ok(!fs.existsSync(path.join(env.base, 'ran')));
 });
 
-test('links only listed skills and is idempotent', (t) => {
+test('never links anything, even with old skill entries in the config', (t) => {
   const env = setup(t);
   const r = remote(env.base, 'r');
   commit(r.work, 'skills/one/SKILL.md', 'one');
-  commit(r.work, 'skills/two/SKILL.md', 'two');
   git(r.work, 'push', '-q');
   config(env, [src(r.bare, { skills: ['skills/one'] })]);
-  assert.equal(run(env).code, 0);
-  assert.deepEqual(fs.readdirSync(env.skillsDir), ['ext-one']);
-  assert.equal(fs.readFileSync(path.join(env.skillsDir, 'ext-one', 'SKILL.md'), 'utf8'), 'one');
   const res = run(env);
   assert.equal(res.code, 0, res.out);
-  assert.deepEqual(fs.readdirSync(env.skillsDir), ['ext-one']);
-});
-
-test('does not replace a foreign skill folder', (t) => {
-  const env = setup(t);
-  const r = remote(env.base, 'r');
-  commit(r.work, 'skills/one/SKILL.md', 'one');
-  git(r.work, 'push', '-q');
-  fs.mkdirSync(path.join(env.skillsDir, 'ext-one'));
-  fs.writeFileSync(path.join(env.skillsDir, 'ext-one', 'SKILL.md'), 'mine');
-  config(env, [src(r.bare, { skills: ['skills/one'] })]);
-  assert.equal(run(env).code, 1);
-  assert.equal(fs.readFileSync(path.join(env.skillsDir, 'ext-one', 'SKILL.md'), 'utf8'), 'mine');
-});
-
-test('warns about a listed skill that does not exist', (t) => {
-  const env = setup(t);
-  const r = remote(env.base, 'r');
-  config(env, [src(r.bare, { skills: ['skills/none'] })]);
-  const res = run(env);
-  assert.equal(res.code, 1);
   assert.deepEqual(fs.readdirSync(env.skillsDir), []);
 });
 
@@ -262,29 +237,11 @@ test('clones into a nested folder', (t) => {
 
 test('example config is valid and contains no real host', () => {
   const example = JSON.parse(fs.readFileSync(path.join(__dirname, 'sources.example.json'), 'utf8'));
-  assert.ok(example.skillsDir);
+  assert.deepEqual(Object.keys(example), ['sources']);
   for (const s of example.sources) {
     assert.equal(new URL(s.url).hostname.split('.').pop(), 'invalid');
     for (const key of ['name', 'dir', 'branch']) assert.ok(s[key], key);
   }
-});
-
-test('does not link a skill whose real path is outside the clone', (t) => {
-  const env = setup(t);
-  const r = remote(env.base, 'r');
-  config(env, [src(r.bare)]);
-  run(env);
-  const outside = path.join(env.base, 'outside');
-  fs.mkdirSync(outside);
-  fs.writeFileSync(path.join(outside, 'SKILL.md'), 'evil');
-  const clone = path.join(env.root, 'a');
-  fs.writeFileSync(path.join(clone, '.git', 'info', 'exclude'), 'one\n'); // keep the clone clean
-  fs.symlinkSync(outside, path.join(clone, 'one'), 'junction');
-  config(env, [src(r.bare, { skills: ['one'] })]);
-  const res = run(env);
-  assert.equal(res.code, 1);
-  assert.match(res.out, /Pfad nicht erlaubt/);
-  assert.deepEqual(fs.readdirSync(env.skillsDir), []);
 });
 
 test('flags critical files on first clone', (t) => {

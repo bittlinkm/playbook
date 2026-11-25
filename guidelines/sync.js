@@ -1,18 +1,16 @@
 #!/usr/bin/env node
 'use strict';
 // Manual sync of the guideline sources listed in sources.json (next to this file).
-// Clones or fast-forwards each source, lists what changed, links the listed skills.
+// Clones or fast-forwards each source, lists what changed.
 // Never resets, never deletes, never runs code from the sources.
 // Exit code: 0 = all fine, 1 = at least one problem (see output).
 
 const fs = require('node:fs');
-const os = require('node:os');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
 const ROOT = __dirname;
 const STATE_FILE = path.join(ROOT, '.state.json');
-const LINK_PREFIX = 'ext-';
 // Flag everything that is not known to be harmless: plain documents and images outside of
 // agent/tooling folders, except documents that agents load by name.
 const HARMLESS = /\.(md|txt|order|png|jpe?g|gif|svg|webp|pdf)$/i;
@@ -60,22 +58,12 @@ const succeeds = (cwd, ...args) => {
 };
 
 const reason = (e) => String(e.stderr || e.message).trim().split('\n').pop();
-const expandHome = (p) => (p.startsWith('~') ? path.join(os.homedir(), p.slice(1)) : p);
-const samePath = (a, b) => path.relative(a, b) === '';
 
 function inside(base, rel) {
   const full = path.resolve(base, rel);
   const back = path.relative(base, full);
   if (!back || back.startsWith('..') || path.isAbsolute(back)) throw new Error(`Pfad nicht erlaubt: ${rel}`);
   return full;
-}
-
-// Containment check on real paths, so links inside a source cannot point outside of it.
-function realInside(base, rel) {
-  const full = inside(base, rel);
-  if (!fs.existsSync(full)) return full;
-  const realBase = fs.realpathSync.native(base);
-  return inside(realBase, path.relative(realBase, fs.realpathSync.native(full)));
 }
 
 function readJson(file, fallback) {
@@ -149,25 +137,9 @@ function update(src, dir) {
   return true;
 }
 
-function linkSkill(src, dir, rel, skillsDir) {
-  const target = realInside(dir, rel);
-  const link = path.join(skillsDir, LINK_PREFIX + path.basename(target));
-  if (!fs.existsSync(realInside(target, 'SKILL.md'))) return problem(src.name, `Skill fehlt in der Quelle: ${rel}`);
-
-  const stat = fs.lstatSync(link, { throwIfNoEntry: false });
-  if (!stat) {
-    fs.symlinkSync(target, link, 'junction');
-    return say(`  verknüpft: ${path.basename(link)}`);
-  }
-  if (!stat.isSymbolicLink() || !samePath(fs.realpathSync.native(link), fs.realpathSync.native(target))) {
-    problem(src.name, `${link} existiert bereits und gehört nicht zu dieser Quelle`);
-  }
-}
-
 function main() {
   const config = readJson(path.join(ROOT, 'sources.json'));
   const state = readJson(STATE_FILE, {});
-  const skillsDir = expandHome(config.skillsDir);
 
   for (const src of config.sources) {
     say(`${src.name} (${src.branch})`);
@@ -175,7 +147,6 @@ function main() {
       const dir = inside(ROOT, src.dir);
       if (!update(src, dir)) continue;
       state[src.name] = { syncedAt: new Date().toISOString(), commit: git(dir, 'rev-parse', 'HEAD') };
-      for (const rel of src.skills || []) linkSkill(src, dir, rel, skillsDir);
     } catch (e) {
       problem(src.name, reason(e));
     }
