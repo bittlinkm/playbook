@@ -39,6 +39,7 @@ for (const step of STEPS) {
 const TOPICS = {
   git: ['`feature/…`', '`fix/…`', '`chore/…`', 'git fetch', 'git log origin/dev..origin/main', 'nicht selbst anlegen', 'Conventional Commits', 'Selbstständig committen', 'PR `dev` nach `main`', 'Mergen erst nach Go', 'Batch', 'Deployment', 'claude-setup', 'Fast-Forward'],
   'project-setup': ['`AGENTS.md` im Root', 'Stolperfallen', 'Vorschlag zeigen', 'keine `CLAUDE.md` und keine `CLAUDE.local.md`', 'chore/agents-md', 'git mv CLAUDE.md AGENTS.md', '`dev` als Default-Branch', 'Test-Setup'],
+  stack: ['Angular oder Astro', 'nur wenn nötig, dann C#', 'web-tech-conventions', 'astro-webapp-conventions', 'angular-webapp-conventions', 'dotnet-webapi'],
 };
 
 for (const [topic, rules] of Object.entries(TOPICS)) {
