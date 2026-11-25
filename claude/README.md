@@ -4,7 +4,7 @@ Hooks, die Regeln aus dem Playbook in Claude Code durchsetzen. `~/.claude/settin
 
 | Hook | Wann | Wirkung |
 |---|---|---|
-| `command-guard.js` | vor Bash und PowerShell | fragt vor Force-Push, Push auf `main` oder `dev`, Löschen von Branches auf dem Server, PR-Merge und Deployment |
+| `command-guard.js` | vor Bash und PowerShell | fragt vor Force-Push, Push auf `main` oder `dev`, Löschen von Branches auf dem Server, PR-Merge, Deployment und Aufheben der Testsperre |
 | `secret-guard.js` | vor Lesen, Schreiben, Suchen und Shell | blockiert das Lesen von `.env`, `.dev.vars`, Schlüsseln und Zertifikaten, fragt vor dem Schreiben. Beispieldateien bleiben frei. |
 | `format-hook.js` | nach Edit und Write | formatiert die Datei mit dem installierten Prettier des Projekts, nur wenn dessen Script `format:check` Prettier nutzt |
 
