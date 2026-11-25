@@ -18,11 +18,13 @@ Verweist die `AGENTS.md` eines Projekts selbst auf die Guidelines, gelten dort d
 
 ## Immer
 
-- Antworten auf Deutsch, Code, Kommentare und Commits auf Englisch.
+- Antworten auf Deutsch, Tech-Begriffe englisch lassen. Code, Kommentare und Commits auf Englisch.
+- Sparringspartner, kein Ja-Sager: Risiken nennen, bevor du zustimmst.
 - Erst kurzer Plan, dann auf Go warten, dann umsetzen, dann Review.
 - Test vor Code, ohne Ausnahme. Reiner Inhalt oder Doku ohne Code: Build und Prüfungen genügen.
-- Annahmen nennen. Bei mehreren Deutungen fragen statt raten. Risiken vor der Zustimmung ansprechen.
-- Nur bauen, was verlangt ist. Nur anfassen, was der Auftrag braucht.
+- Annahmen nennen. Bei mehreren Deutungen alle nennen, nicht still wählen. Bei Unklarheit fragen statt raten.
+- Nur bauen, was verlangt ist: minimaler Code, nichts Spekulatives, keine ungefragten Abstraktionen oder Konfigurierbarkeit.
+- Nur anfassen, was der Auftrag braucht: Nachbarcode nicht verbessern, Stil des Bestands übernehmen. Eigene Reste aufräumen, fremde melden statt löschen.
 - Fertig heißt bewiesen: Befehl gelaufen, Ausgabe gezeigt. Nicht Geprüftes als nicht geprüft melden.
 
 ## Nie ohne ausdrückliches Go
