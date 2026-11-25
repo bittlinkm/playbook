@@ -1,0 +1,93 @@
+'use strict';
+// Run: node --test tests/content.test.js
+// Guards the written rules: complete, linked, short, and free of source content.
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { execFileSync } = require('node:child_process');
+
+const ROOT = path.join(__dirname, '..');
+const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
+const exists = (rel) => fs.existsSync(path.join(ROOT, rel));
+const list = (dir) => (exists(dir) ? fs.readdirSync(path.join(ROOT, dir)).map((f) => `${dir}/${f}`) : []);
+
+const committed = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: ROOT, encoding: 'utf8' })
+  .split('\0')
+  .filter((f) => f && exists(f));
+const ruleFiles = () => ['AGENTS.md', ...list('process'), ...list('topics')];
+
+const STEPS = ['01-refinement', '02-solution', '03-plan', '04-tests', '05-implement', '06-review'];
+
+test('AGENTS.md exists and stays short', () => {
+  assert.ok(exists('AGENTS.md'));
+  assert.ok(read('AGENTS.md').split('\n').length <= 100);
+});
+
+for (const step of STEPS) {
+  test(`step ${step} is complete`, () => {
+    const text = read(`process/${step}.md`);
+    for (const heading of ['## Quelle', '## Kurzregel', '## Eigene Abweichungen', '## Hilfen', '## Weiter, wenn']) {
+      assert.ok(text.includes(heading), heading);
+    }
+    assert.ok(text.split('\n').length <= 60, 'too long');
+  });
+}
+
+test('every rule file is reachable from AGENTS.md', () => {
+  const index = read('AGENTS.md');
+  for (const f of [...list('process'), ...list('topics')]) assert.ok(index.includes(f), f);
+});
+
+test('every mentioned path exists', (t) => {
+  const missingClones = new Set();
+  for (const f of ruleFiles()) {
+    for (const [, rel] of read(f).matchAll(/`(?:~\/\.playbook\/)?((?:process|topics|guidelines)\/[^`\s]+)`/g)) {
+      const clone = rel.match(/^guidelines\/[^/]+/);
+      if (clone && !exists(clone[0])) missingClones.add(clone[0]);
+      else assert.ok(exists(rel), `${f}: ${rel}`);
+    }
+  }
+  if (missingClones.size) t.diagnostic(`not checked, not cloned here: ${[...missingClones].join(', ')}`);
+});
+
+test('no internal hosts or organisation names', { skip: !exists('guidelines/sources.json') && 'no sources.json' }, () => {
+  const terms = new Set();
+  for (const { url } of JSON.parse(read('guidelines/sources.json')).sources) {
+    const u = new URL(url);
+    for (const name of [u.hostname, u.username, u.pathname.split('/')[1]]) {
+      if (!name) continue;
+      terms.add(name.toLowerCase());
+      const lead = name.split(/[-.]/)[0].toLowerCase();
+      if (lead.length >= 4) terms.add(lead);
+    }
+  }
+  assert.ok(terms.size > 0);
+  for (const f of committed) {
+    const words = new Set(read(f).toLowerCase().split(/[^\p{L}\p{N}.-]+/u).flatMap((w) => [w, ...w.split(/[-.]/)]));
+    for (const term of terms) assert.ok(!words.has(term) && !read(f).toLowerCase().includes(`${term}/`), `${f} contains an internal term`);
+  }
+});
+
+test('no sentences copied from the guidelines', { skip: !exists('guidelines/agent-skills') && 'not cloned' }, () => {
+  const normalize = (line) => line.replace(/^[\s>*\-#|\d.[\]x]+/, '').replace(/[*`_]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const source = new Set();
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      if (e.name === '.git') continue;
+      const full = path.join(dir, e.name);
+      if (e.isDirectory()) walk(full);
+      else if (e.name.endsWith('.md')) for (const l of fs.readFileSync(full, 'utf8').split('\n').map(normalize)) if (l.length >= 30) source.add(l);
+    }
+  };
+  for (const e of fs.readdirSync(path.join(ROOT, 'guidelines'), { withFileTypes: true })) if (e.isDirectory()) walk(path.join(ROOT, 'guidelines', e.name));
+  for (const f of committed.filter((c) => c.endsWith('.md'))) {
+    for (const line of read(f).split('\n').map(normalize)) assert.ok(!source.has(line), `${f}: copied line "${line}"`);
+  }
+});
+
+test('nothing from the guideline clones is tracked', () => {
+  const allowed = ['README.md', 'sources.example.json', 'sync.js', 'sync.test.js'].map((f) => `guidelines/${f}`);
+  assert.deepEqual(committed.filter((f) => f.startsWith('guidelines/') && !allowed.includes(f)), []);
+});
