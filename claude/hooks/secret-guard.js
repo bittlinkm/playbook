@@ -25,6 +25,12 @@ function isSecret(file, backslash = true) {
   return !EXAMPLE.test(name) && SECRET.some((pattern) => pattern.test(name));
 }
 
+// "*.{ts,key}" as "*.ts" and "*.key", so every alternative is checked.
+function alternatives(glob) {
+  const brace = glob.match(/^([^{]*){([^{}]*)}(.*)$/);
+  return brace ? brace[2].split(',').flatMap((part) => alternatives(brace[1] + part + brace[3])) : [glob];
+}
+
 function readsSecret(text, powershell) {
   const secret = (word) => isSecret(word, powershell);
   for (const { name, args } of parse(text, powershell)) {
@@ -57,6 +63,7 @@ function main({ hook_event_name: event, tool_name: tool, tool_input: input }) {
     if (typeof input.command === 'string' && readsSecret(input.command, tool === 'PowerShell')) block();
     return;
   }
+  if (tool === 'Grep' && typeof input.glob === 'string' && alternatives(input.glob).some((glob) => isSecret(glob))) return block();
   const file = input.file_path || input.notebook_path || (tool === 'Grep' ? input.path : undefined);
   if (typeof file !== 'string' || !isSecret(file)) return;
   if (['Read', 'Edit', 'MultiEdit', 'NotebookEdit', 'Grep'].includes(tool)) block();
