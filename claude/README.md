@@ -33,3 +33,19 @@ for d in "$HOME"/.playbook/skills/*/; do n=$(basename "$d"); [ -e "$HOME/.claude
 ```
 
 Einen Skill nie unter dem eigenen Namen verknüpfen: Alte Branches von `~/.claude` enthalten Ordner mit diesen Namen. Ein Branchwechsel schreibt und löscht dann durch die Verknüpfung im Playbook. `skills/ext-*` ist in `~/.claude` ignoriert.
+
+## Agents
+
+Agents, die Werkzeuge von Claude Code brauchen, liegen in `~/.playbook/claude/agents`. Der ganze Ordner wird einmal je Rechner als `~/.claude/agents/ext-playbook` verknüpft, neue Agents sind dann ohne weiteren Schritt da. Die Namen bleiben gleich. `agents/ext-*` ist in `~/.claude` ignoriert.
+
+Windows, als Junction:
+
+```powershell
+New-Item -ItemType Directory -Force $HOME\.claude\agents | Out-Null; if (-not (Test-Path $HOME\.claude\agents\ext-playbook)) { New-Item -ItemType Junction -Path $HOME\.claude\agents\ext-playbook -Target $HOME\.playbook\claude\agents }
+```
+
+Linux:
+
+```bash
+mkdir -p "$HOME/.claude/agents"; [ -e "$HOME/.claude/agents/ext-playbook" ] || ln -s "$HOME/.playbook/claude/agents" "$HOME/.claude/agents/ext-playbook"
+```
