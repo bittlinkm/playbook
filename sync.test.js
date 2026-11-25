@@ -313,6 +313,21 @@ test('flags critical files anywhere in the tree', (t) => {
   for (const f of harmless) assert.ok(out.includes(`    A\t${f}`), f);
 });
 
+test('treats unusual file names like the plain ones', () => {
+  const { isCritical, parseNameStatus, printable } = require('./sync.js');
+  const raw = ['A', 'a"b.ps1', 'M', 'hooks/x\ty.md', 'A', 'two\nlines.sh', 'D', 'docs/ä.md', ''].join('\0');
+  const parsed = parseNameStatus(raw);
+  assert.deepEqual(parsed.map((c) => c.status), ['A', 'M', 'A', 'D']);
+  assert.deepEqual(parsed.map((c) => isCritical(c.file)), [true, true, true, false]);
+  assert.equal(printable('two\nli\x1b[2Jnes‮.sh'), 'two?li?[2Jnes?.sh');
+});
+
+test('flags everything that is not known to be harmless', () => {
+  const { isCritical } = require('./sync.js');
+  for (const f of ['Makefile', 'x.rb', 'noext', 'a.ps1 ', 'a.md.lnk', 'skill.MD', 'sub/Claude.local.md', 'SKILLS/a.md']) assert.ok(isCritical(f), f);
+  for (const f of ['a.md', 'sub/b.TXT', '.order', 'sub/.order', 'i.png', 'my-agents-guide.md']) assert.ok(!isCritical(f), f);
+});
+
 test('fails clearly on missing config', (t) => {
   const env = setup(t);
   const res = run(env);

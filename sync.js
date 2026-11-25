@@ -13,27 +13,42 @@ const { execFileSync } = require('node:child_process');
 const ROOT = __dirname;
 const STATE_FILE = path.join(ROOT, '.state.json');
 const LINK_PREFIX = 'ext-';
-// Files that steer an agent or can execute code, anywhere in the tree.
+// Flag everything that is not known to be harmless: plain documents and images outside of
+// agent/tooling folders, except documents that agents load by name.
+const HARMLESS = /\.(md|txt|order|png|jpe?g|gif|svg|webp|pdf)$/i;
 const CRITICAL_DIR = /(^|\/)(hooks|scripts|templates|skills|\.(agents?|claude|codex|cursor|copilot|gemini|github|vscode|githooks|husky))\//i;
-const CRITICAL_FILE = /(^|\/)((agents|claude|gemini|skill|copilot-instructions)(\.[^/]*)?\.md|[^/]*\.(agent|prompt|instructions)\.md|\.mcp\.json|\.gitattributes|\.gitmodules|package\.json|[^/]*\.(js|cjs|mjs|ts|ps1|psm1|sh|bash|py|cmd|bat|exe|dll|vbs))$/i;
-const isCritical = (file) => CRITICAL_DIR.test(file) || CRITICAL_FILE.test(file);
+const AGENT_DOC = /(^|\/)((agents|claude|gemini|skill|copilot-instructions)(\.[^/]*)?\.md|[^/]*\.(agent|prompt|instructions)\.md)$/i;
+const isCritical = (file) => !HARMLESS.test(file) || CRITICAL_DIR.test(file) || AGENT_DOC.test(file);
+
+// File names come from the sources: no control or bidi characters on the terminal.
+const printable = (text) => text.replace(/[\x00-\x1f\x7f-\x9f‎‏‪-‮⁦-⁩]/g, '?');
+
+// Parses `git diff --name-status -z --no-renames`: status NUL path NUL ...
+function parseNameStatus(raw) {
+  const parts = raw.split('\0');
+  const changes = [];
+  for (let i = 0; i + 1 < parts.length; i += 2) changes.push({ status: parts[i], file: parts[i + 1] });
+  return changes;
+}
 
 const problems = [];
 const say = (line) => console.log(line);
 const problem = (name, text) => {
   problems.push(name);
-  say(`  PROBLEM: ${text}`);
+  say(`  PROBLEM: ${printable(text)}`);
 };
 
-function git(cwd, ...args) {
-  return execFileSync('git', ['-c', 'core.hooksPath=/dev/null', '-c', 'core.quotepath=off', ...args], {
+function gitRaw(cwd, ...args) {
+  return execFileSync('git', ['-c', 'core.hooksPath=/dev/null', ...args], {
     cwd,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
     env: { ...process.env, GIT_TERMINAL_PROMPT: '0' },
     timeout: 5 * 60 * 1000,
-  }).trim();
+  });
 }
+
+const git = (...args) => gitRaw(...args).trim();
 
 const succeeds = (cwd, ...args) => {
   try {
@@ -73,15 +88,14 @@ function readJson(file, fallback) {
 }
 
 function listChanges(dir, from, to) {
-  const out = git(dir, 'diff', '--name-status', '--no-renames', from, to);
-  for (const line of out.split('\n').filter(Boolean)) {
-    const file = line.slice(line.indexOf('\t') + 1);
-    say(`${isCritical(file) ? '  ! ' : '    '}${line}`);
+  for (const { status, file } of parseNameStatus(gitRaw(dir, 'diff', '--name-status', '-z', '--no-renames', from, to))) {
+    say(`${isCritical(file) ? '  ! ' : '    '}${status}\t${printable(file)}`);
   }
 }
 
 function listCritical(dir) {
-  for (const file of git(dir, 'ls-files').split('\n').filter(isCritical)) say(`  ! A\t${file}`);
+  const files = gitRaw(dir, 'ls-files', '-z').split('\0').filter(Boolean);
+  for (const file of files.filter(isCritical)) say(`  ! A\t${printable(file)}`);
 }
 
 // Returns true when the working copy matches the remote branch afterwards.
@@ -162,10 +176,14 @@ function main() {
   fs.writeFileSync(STATE_FILE, `${JSON.stringify(state, null, 2)}\n`);
 }
 
-try {
-  main();
-} catch (e) {
-  problem('sync', e.message);
+if (require.main === module) {
+  try {
+    main();
+  } catch (e) {
+    problem('sync', e.message);
+  }
+  say(problems.length ? `Fertig mit ${problems.length} Problem(en).` : 'Fertig. "!" markiert Dateien, die du vor der Nutzung ansehen solltest.');
+  process.exitCode = problems.length ? 1 : 0;
 }
-say(problems.length ? `Fertig mit ${problems.length} Problem(en).` : 'Fertig. "!" markiert Dateien, die du vor der Nutzung ansehen solltest.');
-process.exitCode = problems.length ? 1 : 0;
+
+module.exports = { isCritical, parseNameStatus, printable };
