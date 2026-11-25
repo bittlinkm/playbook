@@ -117,6 +117,15 @@ test('the limits of the test lock are stated', () => {
   assert.ok(read('process/04-tests.md').includes('test-lock.js install'));
 });
 
+test('the Claude Code hooks are part of the playbook and documented', () => {
+  for (const name of ['command-guard', 'secret-guard', 'format-hook']) {
+    assert.ok(exists(`claude/hooks/${name}.js`), name);
+    assert.ok(exists(`claude/hooks/${name}.test.js`), name);
+    assert.ok(read('claude/README.md').includes(`\`${name}.js\``), name);
+  }
+  assert.ok(read('README.md').includes('claude/README.md'));
+});
+
 test('every rule file is reachable from AGENTS.md', () => {
   const index = read('AGENTS.md');
   for (const f of [...list('process'), ...list('topics')]) assert.ok(index.includes(f), f);

@@ -8,6 +8,7 @@ Agentenneutrale Arbeitsweise für die Entwicklung: Prozess, Gates und Themenrege
 | `process/` | Die 6 Schritte mit Gates |
 | `topics/` | Regeln je Thema |
 | `tests/` | Prüft Verweise, Vollständigkeit und dass nichts aus den Guidelines kopiert ist |
+| [`claude/`](claude/README.md) | Hooks für Claude Code |
 | `tools/test-lock.js` | Sperrt freigegebene Tests bis zum Ende der Story: `lock <story> <dateien>`, `status`, `unlock` |
 | [`guidelines/`](guidelines/README.md) | Geladene Guidelines und das Skript zum Aktualisieren |
 
