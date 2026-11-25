@@ -19,6 +19,10 @@ Ziel: die Story als rote Tests, vom Menschen geprüft.
 - Playwright gilt für Angular und Astro. Hat ein Projekt noch keins, das Einrichten vorschlagen und auf Go warten.
 - Signaturen ohne Logik sind erlaubt, damit typisierte Tests kompilieren.
 - Hat ein Projekt kein Test-Setup, zuerst eins einrichten, nach dem Standard des Frameworks.
+- Vorhandenes Test-Framework behalten. Neu: Vitest im Frontend, xUnit in C#.
+- Ändert die Story bestehendes Verhalten, gehören die angepassten alten Tests in diesen Schritt. Jeden einzeln nennen, der Mensch gibt ihn frei.
+- Umbau ohne neues Verhalten: bestehende Tests nicht ändern, vorher und nachher grün. Fehlen welche, zuerst Tests schreiben, die das heutige Verhalten festhalten.
+- Die Sperre endet mit dem Merge oder wenn der Mensch einen Test freigibt.
 
 ## Hilfen
 
