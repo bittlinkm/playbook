@@ -43,6 +43,7 @@ const TOPICS = {
   design: ['21st.dev', 'impeccable', 'superpowers:brainstorming', 'nicht raten', 'Core Web Vitals', 'excalidraw-diagram', 'NotebookLM', 'nicht für Code'],
   deployment: ['Cloudflare Workers Builds', '`<projekt>-dev`', 'live', 'nur mit Go', 'wrangler deploy', 'npm run deploy', 'cloudflare-workers-deploy', 'CMS', 'Fast-Forward-Push'],
   done: ['Nichts ohne Beweis', 'Test, der ihn nachstellt', 'dor-dod-check', 'keine neuen Warnungen', 'alte nur gemeldet', 'Doku bei Bedarf', 'Conventional Commits', 'anderen Menschen'],
+  security: ['Secure-Code-Guideline/Authentifizierung-und-Autorisierung.md', 'Secure-Code-Guideline/Datenvalidierung-und-%2Dverarbeitung.md', 'Secure-Code-Guideline/Fehlerbehandlung-und-Logging.md', 'SDLC-%2D', 'Kurzregel ohne Quelle', 'security-audit-cloudflare'],
 };
 
 for (const [topic, rules] of Object.entries(TOPICS)) {
