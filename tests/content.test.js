@@ -65,6 +65,42 @@ test('step 04 covers frameworks, changed tests, refactoring and the end of the l
   for (const rule of ['Vitest', 'xUnit', 'bestehendes Verhalten', 'Umbau ohne neues Verhalten', 'Die Sperre endet']) assert.ok(text.includes(rule), rule);
 });
 
+test('AGENTS.md carries the general working rules in full', () => {
+  const section = read('AGENTS.md').split('## Immer')[1].split('\n## ')[0].replace(/\s+/g, ' ');
+  for (const rule of [
+    'Tech-Begriffe englisch lassen',
+    'kein Ja-Sager',
+    'Bei mehreren Deutungen',
+    'keine ungefragten Abstraktionen',
+    'Konfigurierbarkeit',
+    'Nachbarcode nicht verbessern',
+    'Stil des Bestands',
+    'Eigene Reste aufräumen, fremde melden',
+  ]) assert.ok(section.includes(rule), rule);
+});
+
+test('git topic covers syncing dev and releasing the playbook', () => {
+  const text = read('topics/git.md').replace(/\s+/g, ' ');
+  for (const rule of ['`main` → `dev` nachziehen', 'nach einem CMS-Commit oder Release-Merge', 'nie mit Force', 'Playbook: Release `dev` → `main`', 'am Ende einer Phase']) {
+    assert.ok(text.includes(rule), rule);
+  }
+});
+
+// Lessons from the first dry run.
+const DRY_RUN = {
+  '01-refinement': ['Annahmen statt Antworten', 'ausdrücklich bestätigt', 'stehen in der Story'],
+  '02-solution': ['nur für die Bibliotheken, die die Story betrifft'],
+  '03-plan': ['Remote', 'Plan im Chat zeigen', 'Freigabe im Chat'],
+  '04-tests': ['Verhalten prüfen', 'keine Regex auf Quelltext'],
+};
+
+for (const [step, rules] of Object.entries(DRY_RUN)) {
+  test(`step ${step} carries the dry-run lesson`, () => {
+    const text = read(`process/${step}.md`).replace(/\s+/g, ' ');
+    for (const rule of rules) assert.ok(text.includes(rule), rule);
+  });
+}
+
 test('every rule file is reachable from AGENTS.md', () => {
   const index = read('AGENTS.md');
   for (const f of [...list('process'), ...list('topics')]) assert.ok(index.includes(f), f);

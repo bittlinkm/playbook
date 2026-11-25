@@ -9,6 +9,7 @@ Ziel: die Story als rote Tests, vom Menschen geprüft.
 ## Kurzregel
 
 - Je Kriterium mindestens ein Test, dazu Grenzfälle. Ein Test prüft ein Verhalten.
+- Verhalten prüfen, keine Regex auf Quelltext, wo eine testbare Funktion möglich ist.
 - Tests ausführen und zeigen, dass sie aus dem richtigen Grund scheitern.
 - UI: Playwright vor der Umsetzung, Selektoren über Rolle, Label oder `data-testid`, keine festen Wartezeiten.
 - Rote Tests committen, dann auf das Review warten.

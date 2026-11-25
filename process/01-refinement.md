@@ -17,6 +17,7 @@ Ziel: eine kleine, eindeutige Story, gegen die man testen kann.
 
 - Story als GitHub Issue statt im Firmen-Board.
 - Priorität und Schätzung kommen vom Menschen.
+- Annahmen statt Antworten sind erlaubt, wenn der Mensch sie ausdrücklich bestätigt. Sie stehen in der Story.
 - Kleine Änderung: ein Satz Ziel und mindestens ein Kriterium reichen.
 
 ## Hilfen
