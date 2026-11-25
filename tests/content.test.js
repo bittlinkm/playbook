@@ -35,6 +35,25 @@ for (const step of STEPS) {
   });
 }
 
+// Rules that must not get lost, per topic.
+const TOPICS = {
+  git: ['`feature/…`', '`fix/…`', '`chore/…`', 'git fetch', 'git log origin/dev..origin/main', 'nicht selbst anlegen', 'Conventional Commits', 'Selbstständig committen', 'PR `dev` nach `main`', 'Mergen erst nach Go', 'Batch', 'Deployment', 'claude-setup', 'Fast-Forward'],
+};
+
+for (const [topic, rules] of Object.entries(TOPICS)) {
+  test(`topic ${topic} is complete and listed`, () => {
+    const text = read(`topics/${topic}.md`).replace(/\s+/g, ' ');
+    for (const rule of rules) assert.ok(text.includes(rule), rule);
+    assert.ok(read(`topics/${topic}.md`).split('\n').length <= 60, 'too long');
+    assert.ok(read('AGENTS.md').includes(`\`topics/${topic}.md\``), 'not listed');
+  });
+}
+
+test('pushing to main or dev needs an explicit go', () => {
+  const section = read('AGENTS.md').split('## Nie ohne ausdrückliches Go')[1].split('\n## ')[0];
+  assert.match(section, /Direkt auf `main` oder `dev` pushen/);
+});
+
 test('every rule file is reachable from AGENTS.md', () => {
   const index = read('AGENTS.md');
   for (const f of [...list('process'), ...list('topics')]) assert.ok(index.includes(f), f);
