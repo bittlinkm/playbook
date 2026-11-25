@@ -2,14 +2,30 @@
 
 Agentenneutrale Arbeitsweise für die Entwicklung: Prozess, Gates und Themenregeln. Jeder Agent bekommt nur einen Verweis auf dieses Repo und liest die Datei, die zum Thema passt.
 
-Im Aufbau. Geplant:
-
 | Pfad | Inhalt |
 |---|---|
-| `AGENTS.md` | Regeln, die immer gelten, und der Wegweiser |
-| `process/` | Schritte und Gates |
+| [`AGENTS.md`](AGENTS.md) | Regeln, die immer gelten, und der Wegweiser |
+| `process/` | Die 6 Schritte mit Gates |
 | `topics/` | Regeln je Thema |
-| `sync.js` | Holt die Guidelines, wird von Hand gestartet |
-| `guidelines/` | Geladene Guidelines, ignoriert, nur lesen |
+| `tests/` | Prüft Verweise, Vollständigkeit und dass nichts aus den Guidelines kopiert ist |
+| [`guidelines/`](guidelines/README.md) | Geladene Guidelines und das Skript zum Aktualisieren |
 
-`guidelines/` und `sources.json` werden nie committet.
+Guidelines aktualisieren:
+
+```powershell
+node $HOME\.playbook\guidelines\sync.js
+```
+
+Agents lesen, was hier ausgecheckt ist, auch einen Feature-Branch.
+
+Neuer Rechner: klonen, danach weiter mit [`guidelines/README.md`](guidelines/README.md).
+
+```powershell
+git clone https://github.com/bittlinkm/playbook.git $HOME\.playbook
+```
+
+Nach Änderungen prüfen:
+
+```powershell
+node --test $HOME\.playbook\tests\content.test.js
+```
