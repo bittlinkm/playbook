@@ -24,6 +24,18 @@ Linux:
 mkdir -p "$HOME/.agents/skills"; for d in "$HOME"/.playbook/skills/*/; do n=$(basename "$d"); [ -e "$HOME/.agents/skills/ext-$n" ] || ln -s "${d%/}" "$HOME/.agents/skills/ext-$n"; done
 ```
 
+## Hooks
+
+`hooks.json` startet zwei Wächter aus `claude/hooks` mit `--codex`. Ihre Einträge gehören in `~/.codex/hooks.json`, neben vorhandene Hooks anderer Werkzeuge, nicht an deren Stelle.
+
+| Hook | Wirkung in Codex |
+|---|---|
+| `command-guard.js` | Force-Push, Push auf `main` oder `dev`, Branch löschen auf dem Server, PR-Merge, Deployment und Aufheben der Testsperre werden abgelehnt (deny). Codex kennt keine Nachfrage, der Mensch führt diese Befehle selbst aus. |
+| `secret-guard.js` | blockiert das Lesen von Secrets in Befehlen und jedes `apply_patch` auf solche Dateien |
+
+`onFailure: block`: Fehlt Node oder scheitert ein Wächter, lässt Codex den Aufruf nicht durch. Unter Windows führt Codex Befehle in PowerShell aus, meldet sie aber als `Bash`. Mit `--codex` lesen die Wächter sie unter Windows deshalb als PowerShell.
+
 ## Grenzen
 
-Die Hooks aus `claude/` laufen in Codex noch nicht. Codex kennt bei Hooks kein „ask“, nur „deny“, und ändert Dateien mit `apply_patch`. Bis das angepasst ist, schützen in Codex nur seine eigene Freigabe-Abfrage und `AGENTS.md`: keine Testsperre, kein Secret-Schutz.
+- Die Testsperre greift in Codex erst beim Commit, und nur mit dem `pre-commit` aus `tools/test-lock.js install`.
+- Wie bei Claude Code: Schutz gegen Versehen, nicht gegen Absicht.

@@ -26,6 +26,7 @@ Verweist die `AGENTS.md` eines Projekts selbst auf die Guidelines, gelten dort d
 - Nur bauen, was verlangt ist: minimaler Code, nichts Spekulatives, keine ungefragten Abstraktionen oder Konfigurierbarkeit.
 - Nur anfassen, was der Auftrag braucht: Nachbarcode nicht verbessern, Stil des Bestands übernehmen. Eigene Reste aufräumen, fremde melden statt löschen.
 - Fertig heißt bewiesen: Befehl gelaufen, Ausgabe gezeigt. Nicht Geprüftes als nicht geprüft melden.
+- Bei Entwicklungsarbeit, auch ohne Story, beginnt jede Antwort mit einer Statuszeile: Schritt, Name, was gerade passiert, etwa `Schritt 4/6 · Tests zuerst – schreibe den Test für AC3`. Wartet ein Gate, steht es dabei: `Schritt 4/6 · Tests zuerst – Gate 3 wartet auf dich`. Kurzer Weg: `Bugfix · Schritt 5/6 · Implementieren – Test 2 von 3 grün`. Fragen ohne Änderung: keine Zeile.
 
 ## Nie ohne ausdrückliches Go
 
