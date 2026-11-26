@@ -33,6 +33,8 @@ New-project checklist (the dashboard steps are the user's; hand them over as a l
 3. `.dev.vars` gitignored, `.dev.vars.example` committed with placeholders.
 4. In the dashboard: create both services, connect Git, set production
    branch and the deploy command with `--name` per the table above.
+   Type the project name exactly as in the table: the dashboard suggests the
+   repo name, and that name, not `--name`, decides which Worker gets deployed.
 5. Set secrets per service (dashboard or `wrangler secret put --name <service>`).
 6. Verify: first build of each branch shows up as a successful check run.
 
@@ -62,9 +64,14 @@ fixed sleeps.
 - **Dashboard warning "Update wrangler.jsonc … name"**: unavoidable with two
   services sharing one file → ignore. Never merge Cloudflare's auto-generated
   PR that changes `name` — it can make `dev` builds land on the live Worker.
-- **`--name` typos go unnoticed**: the connected service is deployed anyway.
-  Keep `--name` identical to the service name; the check run's `Script:` shows
-  the real target.
+- **The connected service wins over `--name`**: Workers Builds overrides
+  `--name` with the name of the service the build belongs to ("Overriding
+  using the CI provided Worker name"). A `dev` service created under the repo
+  name therefore deploys `dev` code to the live-named Worker, and a typo in
+  `--name` goes unnoticed. Keep `--name` identical to the service name, fix a
+  wrong service name in the dashboard, and read the target from the check
+  run's `Script:` line. If the service does not exist yet, the first deploy
+  can fail with "Worker … was not found".
 - **Plain-text vars get reset on every deploy** to what `wrangler.jsonc`
   declares — values entered only in the dashboard disappear. Keep public
   values (e.g. an OAuth client id) in `wrangler.jsonc` `vars`. Secrets are not
