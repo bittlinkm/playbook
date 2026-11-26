@@ -10,6 +10,7 @@ Agentenneutrale Arbeitsweise für die Entwicklung: Prozess, Gates und Themenrege
 | `skills/` | Eigene Skills für die Entwicklung, für Claude Code [verknüpft](claude/README.md#skills) |
 | `tests/` | Prüft Verweise, Vollständigkeit und dass nichts aus den Guidelines kopiert ist |
 | [`claude/`](claude/README.md) | Hooks und Agents für Claude Code |
+| [`codex/`](codex/README.md) | Anweisung und Skills für Codex |
 | `tools/test-lock.js` | Sperrt freigegebene Tests bis zum Ende der Story: `lock <story> <dateien>`, `status`, `unlock` |
 | [`guidelines/`](guidelines/README.md) | Geladene Guidelines und das Skript zum Aktualisieren |
 
