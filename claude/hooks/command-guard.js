@@ -7,6 +7,9 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 const { parse } = require('./lib/shell.js');
 
+// Codex knows no "ask", only "deny", and on Windows runs PowerShell under the tool name Bash.
+const CODEX = process.argv.includes('--codex');
+
 const PROTECTED = new Set(['main', 'dev', 'master']);
 const RUNNERS = new Set(['npx', 'pnpx', 'bunx', 'npm', 'pnpm', 'yarn', 'bun']);
 const GIT_VALUE_OPTIONS = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--exec-path']);
@@ -118,10 +121,17 @@ process.stdin.on('end', () => {
     const event = JSON.parse(input);
     const command = event && event.tool_input && event.tool_input.command;
     if (event.hook_event_name !== 'PreToolUse' || !['Bash', 'PowerShell'].includes(event.tool_name) || typeof command !== 'string') return;
-    const reason = reasonToAsk(command, event.tool_name === 'PowerShell', event.cwd || process.cwd());
+    const powershell = event.tool_name === 'PowerShell' || (CODEX && process.platform === 'win32');
+    const reason = reasonToAsk(command, powershell, event.cwd || process.cwd());
     if (reason) {
       console.log(
-        JSON.stringify({ hookSpecificOutput: { hookEventName: 'PreToolUse', permissionDecision: 'ask', permissionDecisionReason: `${reason} Das entscheidet der Mensch.` } }),
+        JSON.stringify({
+          hookSpecificOutput: {
+            hookEventName: 'PreToolUse',
+            permissionDecision: CODEX ? 'deny' : 'ask',
+            permissionDecisionReason: `${reason} Das entscheidet der Mensch.${CODEX ? ' Codex fragt nicht nach: Der Mensch führt es selbst aus.' : ''}`,
+          },
+        }),
       );
     }
   } catch {

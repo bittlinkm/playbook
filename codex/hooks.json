@@ -1,0 +1,30 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$HOME/.playbook/claude/hooks/command-guard.js\" --codex",
+            "timeout": 10,
+            "onFailure": "block",
+            "statusMessage": "Playbook: Befehl prüfen"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$HOME/.playbook/claude/hooks/secret-guard.js\" --codex",
+            "timeout": 10,
+            "onFailure": "block",
+            "statusMessage": "Playbook: Secrets prüfen"
+          }
+        ]
+      }
+    ]
+  }
+}
