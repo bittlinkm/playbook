@@ -1,8 +1,12 @@
 'use strict';
 // PreToolUse hook: blocks reading files that usually hold secrets and asks before writing them.
+// In Codex (--codex) it also blocks apply_patch on such files.
 // Catches mistakes, not intent: scripts and programs can still read such files.
 
 const { parse } = require('./lib/shell.js');
+
+// Codex runs PowerShell under the tool name Bash on Windows.
+const CODEX = process.argv.includes('--codex');
 
 const EXAMPLE = /\.(example|sample|template|dist|defaults|test)$/;
 const SECRET = [/^\.env(\..+)?$/, /^\.dev\.vars(\..+)?$/, /\.(pfx|p12|key)$/, /^id_(rsa|dsa|ecdsa|ed25519)$/, /^\.credentials\.json$/];
@@ -57,10 +61,20 @@ function ask() {
   );
 }
 
+// Files an apply_patch (Codex) adds, changes, deletes or moves to; content lines start with + - or a space.
+function patchedFiles(patch) {
+  return [...patch.matchAll(/^\*\*\* (?:(?:Add|Update|Delete) File|Move to): ([^\r\n]+)/gm)].map((m) => m[1].trim());
+}
+
 function main({ hook_event_name: event, tool_name: tool, tool_input: input }) {
   if (event !== 'PreToolUse' || !input) return;
   if (tool === 'Bash' || tool === 'PowerShell') {
-    if (typeof input.command === 'string' && readsSecret(input.command, tool === 'PowerShell')) block();
+    const powershell = tool === 'PowerShell' || (CODEX && process.platform === 'win32');
+    if (typeof input.command === 'string' && readsSecret(input.command, powershell)) block();
+    return;
+  }
+  if (tool === 'apply_patch') {
+    if (typeof input.command === 'string' && patchedFiles(input.command).some((file) => isSecret(file))) block();
     return;
   }
   if (tool === 'Grep' && typeof input.glob === 'string' && alternatives(input.glob).some((glob) => isSecret(glob))) return block();
