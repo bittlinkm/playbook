@@ -15,7 +15,8 @@ Ziel: eine kleine, eindeutige Story, gegen die man testen kann.
 
 ## Eigene Abweichungen
 
-- Story als GitHub Issue statt im Firmen-Board.
+- Story als GitHub Issue statt im Firmen-Board, nach der Vorlage „Story“, falls das Projekt eine hat, und auf dem Board des Projekts.
+- Klassische User Story, für Endkunden verständlich: „Als … möchte ich …, damit …“. Akzeptanzkriterien als Checkliste, je Kriterium ein klarer, prüfbarer Satz. Given/When/Then nur, wo es hilft.
 - Priorität und Schätzung kommen vom Menschen.
 - Annahmen statt Antworten sind erlaubt, wenn der Mensch sie ausdrücklich bestätigt. Sie stehen in der Story.
 - Kleine Änderung: ein Satz Ziel und mindestens ein Kriterium reichen.
