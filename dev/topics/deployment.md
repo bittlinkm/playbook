@@ -14,4 +14,4 @@ Standard: Cloudflare Workers Builds, ein Worker je Branch.
 ## CMS
 
 - Ein CMS darf direkt auf `main` committen.
-- Danach `main` → `dev` nachziehen per Fast-Forward-Push, siehe `topics/git.md`, Abschnitt Ausnahmen.
+- Danach `main` → `dev` nachziehen per Fast-Forward-Push, siehe `dev/topics/git.md`, Abschnitt Ausnahmen.
